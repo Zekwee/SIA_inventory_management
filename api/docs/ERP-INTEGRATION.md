@@ -25,6 +25,16 @@ The Inventory API exposes these resource groups:
 - `stock-movements`
 - `reports`
 
+## Supplier product catalog proxy
+
+Authenticated Inventory users can read the Supplier catalog through:
+
+```http
+GET /api/integrations/supply/products
+```
+
+Optional query parameters are `q`, `max` (1-100), and `offset` (0 or greater). Inventory sends the request to the configured Supplier endpoint using `SUPPLY_API_TOKEN). A Supplier failure returns `502`; missing configuration returns `503`.
+
 Generate the authoritative route list with:
 
 ```bash

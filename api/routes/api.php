@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\IntegrationController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\ReportController;
@@ -29,6 +30,9 @@ Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
+    // Read-only proxy to the Supplier/OpenBoxes product catalog.
+    Route::get('integrations/supply/products', [IntegrationController::class, 'supplyProducts']);
+
     // Dashboard — all roles can view
     Route::get('dashboard', [DashboardController::class, 'index']);
 
