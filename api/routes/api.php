@@ -10,6 +10,12 @@ use App\Http\Controllers\Api\StockMovementController;
 use App\Http\Controllers\Api\SupplierController;
 use Illuminate\Support\Facades\Route;
 
+// Public service health check; do not expose secrets or database details.
+Route::get('health', fn () => response()->json([
+    'service' => config('app.name'),
+    'status' => 'ok',
+]));
+
 // Auth routes (public, rate-limited)
 Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);

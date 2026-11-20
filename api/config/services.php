@@ -35,4 +35,27 @@ return [
         ],
     ],
 
+    'erp' => [
+        'inventory' => [
+            'url' => env('INVENTORY_API_URL'),
+            'token' => env('INVENTORY_API_TOKEN'),
+        ],
+        'supply' => [
+            'url' => env('SUPPLY_API_URL'),
+            'token' => env('SUPPLY_API_TOKEN'),
+        ],
+        'hrm' => [
+            'url' => env('HRM_API_URL'),
+            'token' => env('HRM_API_TOKEN'),
+        ],
+        'payroll' => [
+            'url' => env('PAYROLL_API_URL'),
+            'token' => env('PAYROLL_API_TOKEN'),
+        ],
+        'accounting' => [
+            'url' => env('ACCOUNTING_API_URL'),
+            'token' => env('ACCOUNTING_API_TOKEN'),
+        ],
+    ],
+
 ];
