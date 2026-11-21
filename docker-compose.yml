@@ -27,6 +27,8 @@ services:
       APP_DEBUG: "false"
       APP_KEY: base64:EpYtTQ6d4brrDtm9aFXsYFQvBUsbizt+MhklWfJ6m6c=
       APP_URL: ${APP_URL:-http://localhost:3000}
+      SUPPLY_API_URL: ${SUPPLY_API_URL:-}
+      SUPPLY_API_TOKEN: ${SUPPLY_API_TOKEN:-}
       DB_CONNECTION: mysql
       DB_HOST: mysql
       DB_PORT: "3306"
