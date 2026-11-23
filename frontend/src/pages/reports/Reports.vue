@@ -7,7 +7,7 @@ import StockValueChart from '@/components/charts/StockValueChart.vue'
 const activeTab = ref('summary')
 const loading = ref(true)
 
-const fmt = (v: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v)
+const fmt = (v: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(v)
 
 const tabs = [
   { key: 'summary', label: 'Inventory Summary' },

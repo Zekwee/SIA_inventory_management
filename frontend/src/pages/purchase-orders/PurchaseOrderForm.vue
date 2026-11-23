@@ -16,7 +16,7 @@ const errors = ref<Record<string, string[]>>({})
 const suppliers = ref<Supplier[]>([])
 const products = ref<Product[]>([])
 
-const fmt = (v: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v)
+const fmt = (v: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(v)
 
 interface LineItem {
   product_id: string

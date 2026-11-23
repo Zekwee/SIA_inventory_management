@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SupplyIntegrationTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_authenticated_users_can_read_supplier_products(): void
     {
         Http::fake([

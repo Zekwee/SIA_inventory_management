@@ -20,6 +20,9 @@ class PurchaseOrder extends Model
         'notes',
         'expected_date',
         'received_date',
+        'receiving_report_number',
+        'inspection_notes',
+        'received_by_user_id',
     ];
 
     protected $casts = [

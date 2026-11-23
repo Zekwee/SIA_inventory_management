@@ -67,6 +67,9 @@ export interface PurchaseOrder {
   notes?: string
   expected_date?: string
   received_date?: string
+  receiving_report_number?: string
+  inspection_notes?: string
+  received_by_user_id?: number
   supplier?: Supplier
   user?: User
   items?: PurchaseOrderItem[]
@@ -81,6 +84,9 @@ export interface PurchaseOrderItem {
   unit_price: number
   total: number
   received_quantity: number
+  delivered_quantity?: number
+  received_condition?: string
+  inspection_notes?: string
   product?: Product
 }
 

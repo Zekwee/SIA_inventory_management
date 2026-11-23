@@ -20,7 +20,7 @@ const adjusting = ref(false)
 
 const adjustForm = ref({ type: 'in' as 'in' | 'out' | 'adjustment', quantity: 1, reason: '' })
 
-const fmt = (v: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v)
+const fmt = (v: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(v)
 
 const stockPercent = computed(() => {
   if (!product.value || !product.value.max_stock_level) return 0

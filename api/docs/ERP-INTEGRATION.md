@@ -33,7 +33,23 @@ Authenticated Inventory users can read the Supplier catalog through:
 GET /api/integrations/supply/products
 ```
 
-Optional query parameters are `q`, `max` (1-100), and `offset` (0 or greater). Inventory sends the request to the configured Supplier endpoint using `SUPPLY_API_TOKEN). A Supplier failure returns `502`; missing configuration returns `503`.
+Optional query parameters are `q`, `max` (1-100), and `offset` (0 or greater). Inventory sends the request to the configured Supplier endpoint using `SUPPLY_API_TOKEN`. A Supplier failure returns `502`; missing configuration returns `503`.
+
+## Calapan receiving and inspection
+
+The single main-office warehouse receives an approved purchase order through the existing `PUT|PATCH /api/purchase-orders/{purchase_order}/status` endpoint. The `received` transition now requires a receiving report and one inspection entry for every order item:
+
+```json
+{
+  "status": "received",
+  "inspection_notes": "Delivery checked against PO; three bags accepted, one damaged.",
+  "items": [
+    { "id": 12, "delivered_quantity": 4, "accepted_quantity": 3, "condition": "damaged", "inspection_notes": "One bag torn." }
+  ]
+}
+```
+
+`accepted_quantity` must be between zero and both delivered and ordered quantities. Damaged items require item notes. Only accepted quantities increase stock. The response includes a receiving report number, inspector user ID, received date, and per-item inspection details. Invalid or repeated status transitions return `422`. Other modules calling this route must send the inspection data when marking an order received; existing read routes and Supplier catalog integration are unchanged.
 
 Generate the authoritative route list with:
 

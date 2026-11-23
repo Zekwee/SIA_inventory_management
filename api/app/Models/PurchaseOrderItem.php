@@ -14,6 +14,9 @@ class PurchaseOrderItem extends Model
         'unit_price',
         'total',
         'received_quantity',
+        'delivered_quantity',
+        'received_condition',
+        'inspection_notes',
     ];
 
     protected $casts = [
@@ -21,6 +24,7 @@ class PurchaseOrderItem extends Model
         'total' => 'decimal:2',
         'quantity' => 'integer',
         'received_quantity' => 'integer',
+        'delivered_quantity' => 'integer',
     ];
 
     public function purchaseOrder(): BelongsTo

@@ -177,7 +177,7 @@ async function handleSubmit() {
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label class="block text-sm font-medium text-gray-700">Location</label>
+          <label class="block text-sm font-medium text-gray-700">Calapan warehouse section</label>
           <input v-model="form.location" class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none" />
         </div>
         <div>

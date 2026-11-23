@@ -146,40 +146,85 @@ class PurchaseOrderController extends Controller
     {
         $validated = $request->validate([
             'status' => 'required|in:draft,pending,approved,received,cancelled',
+            'items' => 'required_if:status,received|array|min:1',
+            'items.*.id' => 'required_if:status,received|integer|distinct',
+            'items.*.delivered_quantity' => 'required_if:status,received|integer|min:0',
+            'items.*.accepted_quantity' => 'required_if:status,received|integer|min:0',
+            'items.*.condition' => 'required_if:status,received|in:good,damaged',
+            'items.*.inspection_notes' => 'nullable|string|max:1000',
+            'inspection_notes' => 'required_if:status,received|string|max:2000',
         ]);
 
         $newStatus = $validated['status'];
+        $allowed = [
+            'draft' => ['pending', 'cancelled'],
+            'pending' => ['approved', 'cancelled'],
+            'approved' => ['received', 'cancelled'],
+        ];
 
-        if ($newStatus === 'received') {
-            DB::transaction(function () use ($purchaseOrder, $request) {
-                $purchaseOrder->load('items.product');
+        return DB::transaction(function () use ($purchaseOrder, $request, $validated, $newStatus, $allowed) {
+            $order = PurchaseOrder::whereKey($purchaseOrder->id)->lockForUpdate()->firstOrFail();
+            if (!in_array($newStatus, $allowed[$order->status] ?? [], true)) {
+                return response()->json(['message' => 'Invalid purchase order status transition.'], 422);
+            }
 
-                foreach ($purchaseOrder->items as $item) {
-                    StockMovement::create([
-                        'product_id' => $item->product_id,
-                        'user_id' => $request->user()->id,
-                        'type' => 'in',
-                        'quantity' => $item->quantity,
-                        'reference_type' => 'purchase_order',
-                        'reference_id' => $purchaseOrder->id,
-                        'reason' => 'Purchase Order received: ' . $purchaseOrder->order_number,
-                    ]);
-
-                    $item->product->increment('quantity', $item->quantity);
-                    $item->update(['received_quantity' => $item->quantity]);
+            if ($newStatus === 'received') {
+                $order->load('items.product');
+                $received = collect($validated['items'])->keyBy('id');
+                if ($received->count() !== $order->items->count()
+                    || $order->items->contains(fn ($item) => !$received->has($item->id))) {
+                    return response()->json(['message' => 'Provide inspection details for every order item.'], 422);
                 }
 
-                $purchaseOrder->update([
+                foreach ($order->items as $item) {
+                    $check = $received[$item->id];
+                    if ($check['accepted_quantity'] > $item->quantity
+                        || $check['accepted_quantity'] > $check['delivered_quantity']) {
+                        return response()->json(['message' => 'Accepted quantity exceeds delivered or ordered quantity.'], 422);
+                    }
+                    if ($check['condition'] === 'damaged' && empty($check['inspection_notes'])) {
+                        return response()->json(['message' => 'Describe damaged items in inspection notes.'], 422);
+                    }
+                }
+
+                foreach ($order->items as $item) {
+                    $check = $received[$item->id];
+                    $quantity = $check['accepted_quantity'];
+                    if ($quantity > 0) {
+                        StockMovement::create([
+                            'product_id' => $item->product_id,
+                            'user_id' => $request->user()->id,
+                            'type' => 'in',
+                            'quantity' => $quantity,
+                            'reference_type' => 'purchase_order',
+                            'reference_id' => $order->id,
+                            'reason' => 'Receiving report for ' . $order->order_number,
+                        ]);
+
+                        $item->product->increment('quantity', $quantity);
+                    }
+                    $item->update([
+                        'received_quantity' => $quantity,
+                        'delivered_quantity' => $check['delivered_quantity'],
+                        'received_condition' => $check['condition'],
+                        'inspection_notes' => $check['inspection_notes'] ?? null,
+                    ]);
+                }
+
+                $order->update([
                     'status' => 'received',
                     'received_date' => now(),
+                    'receiving_report_number' => 'RR-' . $order->order_number,
+                    'received_by_user_id' => $request->user()->id,
+                    'inspection_notes' => $validated['inspection_notes'],
                 ]);
-            });
-        } else {
-            $purchaseOrder->update(['status' => $newStatus]);
-        }
+            } else {
+                $order->update(['status' => $newStatus]);
+            }
 
-        return response()->json([
-            'data' => $purchaseOrder->fresh()->load(['items.product', 'supplier', 'user']),
-        ]);
+            return response()->json([
+                'data' => $order->fresh()->load(['items.product', 'supplier', 'user']),
+            ]);
+        });
     }
 }
