@@ -1,15 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted, inject } from 'vue'
-import { useRoute, useRouter, RouterLink } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { useRoute, RouterLink } from 'vue-router'
 import api from '@/api/client'
 import type { Supplier, Product, PurchaseOrder } from '@/types'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import dayjs from 'dayjs'
-import { PencilIcon, TrashIcon } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
-const router = useRouter()
-const addToast = inject<(msg: string, type: 'success' | 'error' | 'warning') => void>('addToast')
 
 const supplier = ref<Supplier | null>(null)
 const products = ref<Product[]>([])
@@ -33,16 +30,6 @@ onMounted(async () => {
   }
 })
 
-async function deleteSupplier() {
-  if (!confirm('Delete this supplier?')) return
-  try {
-    await api.delete(`/suppliers/${route.params.id}`)
-    addToast?.('Supplier deleted', 'success')
-    router.push('/suppliers')
-  } catch (err: any) {
-    addToast?.(err.response?.data?.message ?? 'Failed to delete', 'error')
-  }
-}
 </script>
 
 <template>
@@ -54,20 +41,6 @@ async function deleteSupplier() {
     <template v-else-if="supplier">
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h2 class="text-2xl font-bold text-gray-900">{{ supplier.name }}</h2>
-        <div class="flex gap-2">
-          <RouterLink
-            :to="`/suppliers/${supplier.id}/edit`"
-            class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-          >
-            <PencilIcon class="h-4 w-4" /> Edit
-          </RouterLink>
-          <button
-            class="inline-flex items-center gap-2 rounded-lg border border-danger-500 px-4 py-2 text-sm font-medium text-danger-600 hover:bg-danger-50"
-            @click="deleteSupplier"
-          >
-            <TrashIcon class="h-4 w-4" /> Delete
-          </button>
-        </div>
       </div>
 
       <!-- Info -->

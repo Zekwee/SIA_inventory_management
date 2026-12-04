@@ -118,8 +118,8 @@ const statCards = [
                 <td class="px-4 py-3 text-gray-600">{{ dayjs(m.created_at).format('MMM D, YYYY HH:mm') }}</td>
                 <td class="px-4 py-3 font-medium text-gray-900">{{ m.product?.name ?? `#${m.product_id}` }}</td>
                 <td class="px-4 py-3"><StatusBadge :status="m.type" /></td>
-                <td class="px-4 py-3" :class="m.type === 'out' ? 'text-danger-600' : 'text-success-600'">
-                  {{ m.type === 'out' ? '-' : '+' }}{{ m.quantity }}
+                <td class="px-4 py-3" :class="m.quantity < 0 ? 'text-danger-600' : 'text-success-600'">
+                  {{ m.quantity > 0 ? '+' : '' }}{{ m.quantity }}
                 </td>
                 <td class="px-4 py-3 text-gray-600">{{ m.reason ?? '—' }}</td>
               </tr>

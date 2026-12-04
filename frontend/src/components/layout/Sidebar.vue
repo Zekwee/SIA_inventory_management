@@ -18,8 +18,8 @@ const nav = [
   { name: 'Products', to: '/products', icon: CubeIcon },
   { name: 'Low Stock', to: '/products/low-stock', icon: ExclamationTriangleIcon },
   { name: 'Categories', to: '/categories', icon: TagIcon },
-  { name: 'Suppliers', to: '/suppliers', icon: TruckIcon },
-  { name: 'Supplier Deliveries', to: '/purchase-orders', icon: ClipboardDocumentListIcon },
+  { name: 'Supplier References', to: '/suppliers', icon: TruckIcon },
+  { name: 'Receiving', to: '/purchase-orders', icon: ClipboardDocumentListIcon },
   { name: 'Stock Movements', to: '/stock-movements', icon: ArrowsRightLeftIcon },
   { name: 'Reports', to: '/reports', icon: ChartBarIcon },
 ]

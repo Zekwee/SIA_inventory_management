@@ -54,7 +54,7 @@ class ProductController extends Controller
 
     public function store(StoreProductRequest $request): JsonResponse
     {
-        $product = Product::create($request->validated());
+        $product = Product::create([...$request->validated(), 'quantity' => 0]);
 
         return response()->json(['data' => $product->load(['category', 'supplier'])], 201);
     }
@@ -78,6 +78,10 @@ class ProductController extends Controller
 
     public function destroy(Product $product): JsonResponse
     {
+        if ($product->quantity !== 0) {
+            return response()->json(['message' => 'Set stock to zero through a recorded movement before deleting this product.'], 422);
+        }
+
         $product->delete();
 
         return response()->json(['message' => 'Product deleted successfully.']);
@@ -99,7 +103,15 @@ class ProductController extends Controller
 
         DB::transaction(function () use ($validated, $product, $request) {
             $product = Product::query()->lockForUpdate()->findOrFail($product->id);
-            $quantityChange = $validated['quantity'];
+            $quantityChange = $validated['type'] === 'adjustment'
+                ? $validated['counted_quantity'] - $product->quantity
+                : $validated['quantity'];
+
+            if ($quantityChange === 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'counted_quantity' => ['Physical count already matches recorded stock.'],
+                ]);
+            }
 
             if ($validated['type'] === 'out') {
                 $quantityChange = -$quantityChange;
@@ -115,7 +127,11 @@ class ProductController extends Controller
                 'user_id' => $request->user()->id,
                 'type' => $validated['type'],
                 'quantity' => $quantityChange,
-                'reference_type' => $validated['type'] === 'out' ? 'sales_order' : 'manual',
+                'reference_type' => match ($validated['type']) {
+                    'out' => 'manual_sales_release',
+                    'adjustment' => 'physical_count',
+                    default => 'manual',
+                },
                 'reference_id' => null,
                 'reason' => $validated['reason'] ?? null,
                 'notes' => $validated['type'] === 'out'

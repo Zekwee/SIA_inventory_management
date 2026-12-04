@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import api, { stripEmpty } from '@/api/client'
 import type { Supplier, PaginatedResponse } from '@/types'
 import Pagination from '@/components/ui/Pagination.vue'
-import { MagnifyingGlassIcon, PlusIcon } from '@heroicons/vue/24/outline'
+import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
 
 const router = useRouter()
 const suppliers = ref<Supplier[]>([])
@@ -33,13 +33,10 @@ watch(search, () => { page.value = 1; fetchSuppliers() })
 <template>
   <div>
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <h2 class="text-2xl font-bold text-gray-900">Suppliers</h2>
-      <RouterLink
-        to="/suppliers/create"
-        class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700"
-      >
-        <PlusIcon class="h-5 w-5" /> Add Supplier
-      </RouterLink>
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Local Supplier References</h2>
+        <p class="mt-1 text-sm text-gray-500">Read-only references used by existing inventory records. Supplier master data is maintained by Procurement.</p>
+      </div>
     </div>
 
     <div class="mb-4 relative" style="max-width: 400px">

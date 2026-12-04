@@ -46,7 +46,10 @@ watch(statusFilter, () => { page.value = 1; fetchOrders() })
 <template>
   <div>
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <h2 class="text-2xl font-bold text-gray-900">Supplier Orders for Receiving</h2>
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Receiving Records</h2>
+        <p class="mt-1 text-sm text-gray-500">Local purchase order records. Supplier module orders are not synced yet.</p>
+      </div>
 </div>
 
     <!-- Status Tabs -->

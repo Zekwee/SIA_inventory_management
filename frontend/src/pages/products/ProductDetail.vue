@@ -18,7 +18,7 @@ const loading = ref(true)
 const showAdjust = ref(false)
 const adjusting = ref(false)
 
-const adjustForm = ref({ type: 'in' as 'in' | 'out' | 'adjustment', quantity: 1, reason: '', sales_order_reference: '' })
+const adjustForm = ref({ type: 'in' as 'in' | 'out' | 'adjustment', quantity: 1, counted_quantity: 0, reason: '', sales_order_reference: '' })
 
 const fmt = (v: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(v)
 
@@ -60,7 +60,7 @@ async function adjustStock() {
     ])
     product.value = pRes.data.data ?? pRes.data
     movements.value = (mRes.data.data ?? mRes.data) as StockMovement[]
-    adjustForm.value = { type: 'in', quantity: 1, reason: '', sales_order_reference: '' }
+    adjustForm.value = { type: 'in', quantity: 1, counted_quantity: 0, reason: '', sales_order_reference: '' }
   } catch (err: any) {
     addToast?.(err.response?.data?.message ?? 'Failed to adjust stock', 'error')
   } finally {
@@ -177,8 +177,8 @@ async function deleteProduct() {
                   <tr v-for="m in movements" :key="m.id" class="hover:bg-gray-50">
                     <td class="px-4 py-3 text-gray-600">{{ dayjs(m.created_at).format('MMM D, YYYY HH:mm') }}</td>
                     <td class="px-4 py-3"><StatusBadge :status="m.type" /></td>
-                    <td class="px-4 py-3" :class="m.type === 'out' ? 'text-danger-600' : 'text-success-600'">
-                      {{ m.type === 'out' ? '-' : '+' }}{{ m.quantity }}
+                    <td class="px-4 py-3" :class="m.quantity < 0 ? 'text-danger-600' : 'text-success-600'">
+                      {{ m.quantity > 0 ? '+' : '' }}{{ m.quantity }}
                     </td>
                     <td class="px-4 py-3 text-gray-600">{{ m.reason ?? '—' }}</td>
                     <td class="px-4 py-3 text-gray-600">{{ m.user?.name ?? '—' }}</td>
@@ -226,17 +226,22 @@ async function deleteProduct() {
           <label class="block text-sm font-medium text-gray-700">Type</label>
           <select v-model="adjustForm.type" class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none">
             <option value="in">Other stock receipt</option>
-            <option value="out">Release for Sales order</option>
+            <option value="out">Manual release (Sales reference)</option>
             <option value="adjustment">Stock count correction</option>
           </select>
         </div>
         <div v-if="adjustForm.type === 'out'">
-          <label class="block text-sm font-medium text-gray-700">Confirmed Sales order reference</label>
+          <label class="block text-sm font-medium text-gray-700">Sales document reference (not verified by Sales system)</label>
           <input v-model.trim="adjustForm.sales_order_reference" type="text" maxlength="100" required class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
         </div>
-        <div>
+        <div v-if="adjustForm.type !== 'adjustment'">
           <label class="block text-sm font-medium text-gray-700">Quantity</label>
           <input v-model.number="adjustForm.quantity" type="number" min="1" required class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none" />
+        </div>
+        <div v-else>
+          <label class="block text-sm font-medium text-gray-700">Physical count</label>
+          <input v-model.number="adjustForm.counted_quantity" type="number" min="0" required class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+          <p class="mt-1 text-xs text-gray-500">Recorded quantity: {{ product?.quantity }}. The difference is saved as a movement.</p>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Reason</label>

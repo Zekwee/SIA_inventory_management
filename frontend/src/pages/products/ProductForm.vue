@@ -23,7 +23,6 @@ const form = ref({
   supplier_id: '',
   unit_price: 0,
   cost_price: 0,
-  quantity: 0,
   min_stock_level: 0,
   max_stock_level: 0,
   unit: 'pcs',
@@ -54,7 +53,6 @@ onMounted(async () => {
         supplier_id: p.supplier_id ? String(p.supplier_id) : '',
         unit_price: p.unit_price,
         cost_price: p.cost_price,
-        quantity: p.quantity,
         min_stock_level: p.min_stock_level,
         max_stock_level: p.max_stock_level,
         unit: p.unit,
@@ -161,10 +159,6 @@ async function handleSubmit() {
       </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div v-if="!isEdit">
-          <label class="block text-sm font-medium text-gray-700">Initial Quantity</label>
-          <input v-model.number="form.quantity" type="number" min="0" class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none" />
-        </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Min Stock Level</label>
           <input v-model.number="form.min_stock_level" type="number" min="0" class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none" />

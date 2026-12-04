@@ -11,7 +11,7 @@ const loading = ref(true)
 
 onMounted(async () => {
   try {
-    const { data } = await api.get('/products', { params: { stock_status: 'low', per_page: 50 } })
+    const { data } = await api.get('/products/low-stock', { params: { per_page: 50 } })
     products.value = data.data
   } finally {
     loading.value = false
@@ -23,7 +23,7 @@ onMounted(async () => {
   <div>
     <div class="mb-6 flex items-center gap-3">
       <ExclamationTriangleIcon class="h-7 w-7 text-warning-500" />
-      <h2 class="text-2xl font-bold text-gray-900">Low Stock Alerts</h2>
+      <h2 class="text-2xl font-bold text-gray-900">Low and Out-of-Stock Alerts</h2>
     </div>
 
     <div v-if="loading" class="flex items-center justify-center py-20">
