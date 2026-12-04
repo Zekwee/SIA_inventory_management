@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('supplier_receiving_orders', function (Blueprint $table) {
+        if (!Schema::hasTable('supplier_receiving_orders')) Schema::create('supplier_receiving_orders', function (Blueprint $table) {
             $table->id();
             $table->string('supplier_order_number')->unique();
             $table->string('supplier_order_id')->nullable();
@@ -19,7 +19,7 @@ return new class extends Migration {
             $table->json('payload');
             $table->timestamps();
         });
-        Schema::create('supplier_receiving_order_items', function (Blueprint $table) {
+        if (!Schema::hasTable('supplier_receiving_order_items')) Schema::create('supplier_receiving_order_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('receiving_order_id')->constrained('supplier_receiving_orders')->cascadeOnDelete();
             $table->foreignId('product_id')->constrained('products');
@@ -29,7 +29,7 @@ return new class extends Migration {
             $table->timestamps();
             $table->unique(['receiving_order_id', 'supplier_product_code']);
         });
-        Schema::create('supplier_receiving_deliveries', function (Blueprint $table) {
+        if (!Schema::hasTable('supplier_receiving_deliveries')) Schema::create('supplier_receiving_deliveries', function (Blueprint $table) {
             $table->id();
             $table->foreignId('receiving_order_id')->constrained('supplier_receiving_orders')->cascadeOnDelete();
             $table->string('delivery_id');
@@ -38,7 +38,7 @@ return new class extends Migration {
             $table->timestamps();
             $table->unique(['receiving_order_id', 'delivery_id']);
         });
-        Schema::create('supplier_receiving_delivery_items', function (Blueprint $table) {
+        if (!Schema::hasTable('supplier_receiving_delivery_items')) Schema::create('supplier_receiving_delivery_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('delivery_id')->constrained('supplier_receiving_deliveries')->cascadeOnDelete();
             $table->foreignId('product_id')->constrained('products');
