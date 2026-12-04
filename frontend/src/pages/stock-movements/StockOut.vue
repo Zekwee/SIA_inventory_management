@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, ref } from 'vue'
+import { computed, inject, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import api from '@/api/client'
 import type { PaginatedResponse, Product } from '@/types'
@@ -14,6 +14,20 @@ const reason = ref('')
 const searching = ref(false)
 const saving = ref(false)
 const searched = ref(false)
+
+onMounted(async () => {
+  searching.value = true
+  try {
+    const { data } = await api.get<PaginatedResponse<Product>>('/products', {
+      params: { stock_status: 'in', per_page: 100 },
+    })
+    products.value = data.data
+  } catch {
+    addToast?.('Could not load available products', 'error')
+  } finally {
+    searching.value = false
+  }
+})
 
 const available = computed(() => selected.value?.quantity ?? 0)
 const canSubmit = computed(() => selected.value && quantity.value !== null && Number.isInteger(quantity.value)
@@ -86,12 +100,14 @@ async function releaseStock() {
 
     <section class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
       <h3 class="mb-3 font-semibold text-gray-900">1. Select product</h3>
+      <p v-if="products.length" class="mb-3 text-sm text-gray-600">Available products are shown below. Search when you need a specific SKU.</p>
+      <p v-else-if="!searching && !searched" class="mb-3 text-sm text-gray-500">No products currently have available stock.</p>
       <form class="flex gap-2" @submit.prevent="findProducts">
         <input v-model="search" aria-label="Search product by name or SKU" placeholder="Search name or SKU" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm" />
         <button type="submit" :disabled="searching" class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{{ searching ? 'Searching...' : 'Search' }}</button>
       </form>
       <p v-if="searched && !products.length" class="mt-4 text-sm text-gray-500">No products found.</p>
-      <div v-else-if="products.length" class="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200">
+      <div v-if="products.length" class="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200">
         <button v-for="product in products" :key="product.id" type="button" class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-gray-50" :class="selected?.id === product.id ? 'bg-primary-50' : ''" @click="chooseProduct(product)">
           <span><strong>{{ product.name }}</strong><span class="ml-2 text-gray-500">{{ product.sku }}</span></span>
           <span class="shrink-0 text-gray-600">{{ product.quantity }} {{ product.unit }} available</span>
