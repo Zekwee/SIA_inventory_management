@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onMounted, ref } from 'vue'
+import { computed, inject, nextTick, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import api from '@/api/client'
 import type { PaginatedResponse, Product } from '@/types'
@@ -14,6 +14,7 @@ const reason = ref('')
 const searching = ref(false)
 const saving = ref(false)
 const searched = ref(false)
+const releaseSection = ref<HTMLElement | null>(null)
 
 onMounted(async () => {
   searching.value = true
@@ -57,6 +58,8 @@ async function chooseProduct(product: Product) {
     const { data } = await api.get<{ data: Product }>(`/products/${product.id}`)
     selected.value = data.data
     quantity.value = null
+    await nextTick()
+    releaseSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } catch {
     addToast?.('Could not load current stock', 'error')
   }
@@ -110,13 +113,13 @@ async function releaseStock() {
       <div v-if="products.length" class="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200">
         <button v-for="product in products" :key="product.id" type="button" class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-gray-50" :class="selected?.id === product.id ? 'bg-primary-50' : ''" @click="chooseProduct(product)">
           <span><strong>{{ product.name }}</strong><span class="ml-2 text-gray-500">{{ product.sku }}</span></span>
-          <span class="shrink-0 text-gray-600">{{ product.quantity }} {{ product.unit }} available</span>
+          <span class="flex shrink-0 items-center gap-3"><span class="text-gray-600">{{ product.quantity }} {{ product.unit }} available</span><span class="rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white">Stock Out</span></span>
         </button>
       </div>
       <p v-if="searched && products.length === 20" class="mt-2 text-xs text-gray-500">Showing the first 20 results. Refine your search to find another product.</p>
     </section>
 
-    <section v-if="selected" class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+    <section v-if="selected" ref="releaseSection" class="scroll-mt-6 rounded-xl bg-white p-6 shadow-sm ring-2 ring-primary-200">
       <h3 class="font-semibold text-gray-900">2. Record release</h3>
       <p class="mt-1 text-sm text-gray-600">{{ selected.name }} · {{ available }} {{ selected.unit }} available</p>
       <form class="mt-5 space-y-4" @submit.prevent="releaseStock">
