@@ -181,36 +181,40 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // Stock Movements
-        $movementTypes = ['in', 'out', 'adjustment', 'return'];
-        $reasons = [
-            'in' => ['Purchase order received', 'Return from customer', 'Inventory correction', 'New stock delivery'],
-            'out' => ['Sold to customer', 'Damaged goods', 'Shipped to branch', 'Sample given'],
-            'adjustment' => ['Inventory audit', 'Count correction', 'System reconciliation', 'Cycle count'],
-            'return' => ['Defective item returned', 'Customer return', 'Supplier return', 'Wrong item received'],
+        // Deterministic stock movements.
+        // Each product's final quantity is the sum of its seeded movements.
+        // This intentionally avoids rand(): the video demo must be repeatable
+        // and the movement history must reconcile with the product balance.
+        $movementPlan = [
+            0 => [['type' => 'adjustment', 'quantity' => 20, 'reason' => 'Approved opening count'], ['type' => 'in', 'quantity' => 10, 'reference_type' => 'purchase_order', 'reference_id' => 1, 'reason' => 'Purchase order received'], ['type' => 'out', 'quantity' => -5, 'reference_type' => 'sales_document', 'reason' => 'Customer release']],
+            3 => [['type' => 'adjustment', 'quantity' => 8, 'reason' => 'Approved opening count'], ['type' => 'out', 'quantity' => -5, 'reference_type' => 'sales_document', 'reason' => 'Customer release']],
+            7 => [['type' => 'adjustment', 'quantity' => 400, 'reason' => 'Approved opening count'], ['type' => 'in', 'quantity' => 200, 'reference_type' => 'purchase_order', 'reference_id' => 2, 'reason' => 'Partial delivery accepted'], ['type' => 'out', 'quantity' => -100, 'reference_type' => 'sales_document', 'reason' => 'Office release']],
+            12 => [['type' => 'adjustment', 'quantity' => 12, 'reason' => 'Approved opening count'], ['type' => 'out', 'quantity' => -10, 'reference_type' => 'sales_document', 'reason' => 'Workwear release']],
+            20 => [['type' => 'adjustment', 'quantity' => 0, 'reason' => 'Approved opening count']],
+            26 => [['type' => 'adjustment', 'quantity' => 80, 'reason' => 'Approved opening count'], ['type' => 'out', 'quantity' => -20, 'reference_type' => 'sales_document', 'reason' => 'Cleaning supplies release']],
+            28 => [['type' => 'adjustment', 'quantity' => 0, 'reason' => 'Approved opening count']],
         ];
 
-        for ($i = 0; $i < 55; $i++) {
-            $type = $movementTypes[array_rand($movementTypes)];
-            $product = $products[array_rand($products)];
-            $user = $users[array_rand($users)];
-            $qty = rand(1, 30);
+        foreach ($products as $index => $product) {
+            $plan = $movementPlan[$index] ?? [['type' => 'adjustment', 'quantity' => (int) $product->quantity, 'reason' => 'Approved opening count']];
+            $runningQuantity = 0;
 
-            if ($type === 'out') {
-                $qty = -$qty;
+            foreach ($plan as $step => $movement) {
+                $runningQuantity += $movement['quantity'];
+                StockMovement::create([
+                    'product_id' => $product->id,
+                    'user_id' => $step === 0 ? $admin->id : $manager->id,
+                    'type' => $movement['type'],
+                    'quantity' => $movement['quantity'],
+                    'reference_type' => $movement['reference_type'] ?? 'physical_count',
+                    'reference_id' => $movement['reference_id'] ?? null,
+                    'reason' => $movement['reason'],
+                    'notes' => 'Deterministic demonstration movement for the Calapan single warehouse.',
+                    'created_at' => now()->subDays(10 - min($step, 9)),
+                ]);
             }
 
-            StockMovement::create([
-                'product_id' => $product->id,
-                'user_id' => $user->id,
-                'type' => $type,
-                'quantity' => $qty,
-                'reference_type' => $type === 'in' ? 'purchase_order' : 'manual',
-                'reference_id' => $type === 'in' ? rand(1, 5) : null,
-                'reason' => $reasons[$type][array_rand($reasons[$type])],
-                'notes' => 'Seeded movement #' . ($i + 1),
-                'created_at' => now()->subDays(rand(0, 60))->subHours(rand(0, 23)),
-            ]);
+            $product->update(['quantity' => $runningQuantity]);
         }
     }
 }
