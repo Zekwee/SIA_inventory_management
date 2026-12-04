@@ -18,7 +18,7 @@ const loading = ref(true)
 const showAdjust = ref(false)
 const adjusting = ref(false)
 
-const adjustForm = ref({ type: 'in' as 'in' | 'out' | 'adjustment', quantity: 1, reason: '' })
+const adjustForm = ref({ type: 'in' as 'in' | 'out' | 'adjustment', quantity: 1, reason: '', sales_order_reference: '' })
 
 const fmt = (v: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(v)
 
@@ -60,7 +60,7 @@ async function adjustStock() {
     ])
     product.value = pRes.data.data ?? pRes.data
     movements.value = (mRes.data.data ?? mRes.data) as StockMovement[]
-    adjustForm.value = { type: 'in', quantity: 1, reason: '' }
+    adjustForm.value = { type: 'in', quantity: 1, reason: '', sales_order_reference: '' }
   } catch (err: any) {
     addToast?.(err.response?.data?.message ?? 'Failed to adjust stock', 'error')
   } finally {
@@ -220,15 +220,19 @@ async function deleteProduct() {
     </template>
 
     <!-- Adjust Stock Modal -->
-    <Modal :show="showAdjust" title="Adjust Stock" @close="showAdjust = false">
+    <Modal :show="showAdjust" title="Record Stock Movement" @close="showAdjust = false">
       <form class="space-y-4" @submit.prevent="adjustStock">
         <div>
           <label class="block text-sm font-medium text-gray-700">Type</label>
           <select v-model="adjustForm.type" class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none">
-            <option value="in">Stock In</option>
-            <option value="out">Stock Out</option>
-            <option value="adjustment">Adjustment</option>
+            <option value="in">Other stock receipt</option>
+            <option value="out">Release for Sales order</option>
+            <option value="adjustment">Stock count correction</option>
           </select>
+        </div>
+        <div v-if="adjustForm.type === 'out'">
+          <label class="block text-sm font-medium text-gray-700">Confirmed Sales order reference</label>
+          <input v-model.trim="adjustForm.sales_order_reference" type="text" maxlength="100" required class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Quantity</label>
@@ -236,7 +240,7 @@ async function deleteProduct() {
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Reason</label>
-          <textarea v-model="adjustForm.reason" rows="2" class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none" />
+          <textarea v-model="adjustForm.reason" rows="2" required class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none" />
         </div>
         <div class="flex justify-end gap-3">
           <button type="button" class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" @click="showAdjust = false">Cancel</button>

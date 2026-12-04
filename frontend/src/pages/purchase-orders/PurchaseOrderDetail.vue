@@ -86,19 +86,6 @@ async function submitReceiving() {
   }
 }
 
-async function cancelOrder() {
-  if (!confirm('Cancel this order?')) return
-  updating.value = true
-  try {
-    const { data } = await api.patch(`/purchase-orders/${route.params.id}/status`, { status: 'cancelled' })
-    order.value = data.data ?? data
-    addToast?.('Order cancelled', 'success')
-  } catch (err: any) {
-    addToast?.(err.response?.data?.message ?? 'Failed to cancel', 'error')
-  } finally {
-    updating.value = false
-  }
-}
 </script>
 
 <template>
@@ -114,14 +101,7 @@ async function cancelOrder() {
           <StatusBadge :status="order.status" />
         </div>
         <div class="flex gap-2">
-          <router-link
-            v-if="order.status === 'draft'"
-            :to="`/purchase-orders/${order.id}/edit`"
-            class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-          >
-            <PencilIcon class="h-4 w-4" /> Edit
-          </router-link>
-          <button
+<button
             v-if="nextStatus[order.status]"
             :disabled="updating"
             class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50"
@@ -129,15 +109,7 @@ async function cancelOrder() {
           >
             {{ nextLabel[order.status] }}
           </button>
-          <button
-            v-if="order.status !== 'cancelled' && order.status !== 'received'"
-            :disabled="updating"
-            class="rounded-lg border border-danger-500 px-4 py-2 text-sm font-medium text-danger-600 hover:bg-danger-50 disabled:opacity-50"
-            @click="cancelOrder"
-          >
-            Cancel Order
-          </button>
-        </div>
+</div>
       </div>
 
       <!-- Order Info -->

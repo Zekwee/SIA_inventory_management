@@ -46,14 +46,8 @@ watch(statusFilter, () => { page.value = 1; fetchOrders() })
 <template>
   <div>
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <h2 class="text-2xl font-bold text-gray-900">Purchase Orders</h2>
-      <router-link
-        to="/purchase-orders/create"
-        class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700"
-      >
-        <PlusIcon class="h-5 w-5" /> New Order
-      </router-link>
-    </div>
+      <h2 class="text-2xl font-bold text-gray-900">Supplier Orders for Receiving</h2>
+</div>
 
     <!-- Status Tabs -->
     <div class="mb-4 flex gap-1 overflow-x-auto rounded-lg bg-gray-100 p-1">

@@ -16,7 +16,8 @@ class AdjustStockRequest extends FormRequest
         return [
             'type' => 'required|in:in,out,adjustment',
             'quantity' => 'required|integer|min:1',
-            'reason' => 'nullable|string|max:255',
+            'reason' => 'required|string|max:255',
+            'sales_order_reference' => 'required_if:type,out|nullable|string|max:100',
             'notes' => 'nullable|string',
         ];
     }

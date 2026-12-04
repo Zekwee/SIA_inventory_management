@@ -98,10 +98,16 @@ class ProductController extends Controller
         $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $product, $request) {
+            $product = Product::query()->lockForUpdate()->findOrFail($product->id);
             $quantityChange = $validated['quantity'];
 
             if ($validated['type'] === 'out') {
                 $quantityChange = -$quantityChange;
+                if ($product->quantity < $validated['quantity']) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'quantity' => ['Insufficient stock for this release.'],
+                    ]);
+                }
             }
 
             StockMovement::create([
@@ -109,9 +115,12 @@ class ProductController extends Controller
                 'user_id' => $request->user()->id,
                 'type' => $validated['type'],
                 'quantity' => $quantityChange,
-                'reference_type' => 'manual',
+                'reference_type' => $validated['type'] === 'out' ? 'sales_order' : 'manual',
+                'reference_id' => null,
                 'reason' => $validated['reason'] ?? null,
-                'notes' => $validated['notes'] ?? null,
+                'notes' => $validated['type'] === 'out'
+                    ? 'Sales order: '.$validated['sales_order_reference'].(!empty($validated['notes']) ? '; '.$validated['notes'] : '')
+                    : ($validated['notes'] ?? null),
             ]);
 
             $product->increment('quantity', $quantityChange);
