@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\StockMovementController;
 use App\Http\Controllers\Api\SupplierController;
+use App\Http\Controllers\Api\SupplierReceivingController;
 use Illuminate\Support\Facades\Route;
 
 // Public service health check; do not expose secrets or database details.
@@ -32,6 +33,12 @@ Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     // Read-only proxy to the Supplier/OpenBoxes product catalog.
     Route::get('integrations/supply/products', [IntegrationController::class, 'supplyProducts']);
+    Route::prefix('receiving')->group(function () {
+        Route::post('purchase-orders', [SupplierReceivingController::class, 'receiveOrder']);
+        Route::post('deliveries', [SupplierReceivingController::class, 'recordDelivery']);
+        Route::post('cancellations', [SupplierReceivingController::class, 'cancel']);
+        Route::post('acknowledgements', [SupplierReceivingController::class, 'acknowledge']);
+    });
 
     // Dashboard — all roles can view
     Route::get('dashboard', [DashboardController::class, 'index']);

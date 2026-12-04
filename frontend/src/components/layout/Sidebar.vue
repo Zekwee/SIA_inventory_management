@@ -9,6 +9,7 @@ import {
   ArrowsRightLeftIcon,
   ChartBarIcon,
   ExclamationTriangleIcon,
+  ArrowUpTrayIcon,
 } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
@@ -20,6 +21,7 @@ const nav = [
   { name: 'Categories', to: '/categories', icon: TagIcon },
   { name: 'Supplier References', to: '/suppliers', icon: TruckIcon },
   { name: 'Receiving', to: '/purchase-orders', icon: ClipboardDocumentListIcon },
+  { name: 'Stock Out', to: '/stock-out', icon: ArrowUpTrayIcon },
   { name: 'Stock Movements', to: '/stock-movements', icon: ArrowsRightLeftIcon },
   { name: 'Reports', to: '/reports', icon: ChartBarIcon },
 ]

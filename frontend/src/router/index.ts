@@ -34,6 +34,7 @@ const routes = [
       { path: 'purchase-orders/:id', name: 'PurchaseOrderDetail', component: () => import('@/pages/purchase-orders/PurchaseOrderDetail.vue') },
       { path: 'purchase-orders/:id/edit', name: 'PurchaseOrderEdit', component: () => import('@/pages/purchase-orders/PurchaseOrderForm.vue') },
       { path: 'stock-movements', name: 'StockMovements', component: () => import('@/pages/stock-movements/StockMovementsList.vue') },
+      { path: 'stock-out', name: 'StockOut', component: () => import('@/pages/stock-movements/StockOut.vue') },
       { path: 'reports', name: 'Reports', component: () => import('@/pages/reports/Reports.vue') },
     ],
   },
