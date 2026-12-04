@@ -27,7 +27,7 @@ return new class extends Migration {
             $table->unsignedInteger('quantity_ordered');
             $table->unsignedInteger('quantity_accepted')->default(0);
             $table->timestamps();
-            $table->unique(['receiving_order_id', 'supplier_product_code']);
+            $table->unique(['receiving_order_id', 'supplier_product_code'], 'sro_items_order_product_unique');
         });
         if (!Schema::hasTable('supplier_receiving_deliveries')) Schema::create('supplier_receiving_deliveries', function (Blueprint $table) {
             $table->id();
@@ -36,7 +36,7 @@ return new class extends Migration {
             $table->date('delivery_date');
             $table->json('payload');
             $table->timestamps();
-            $table->unique(['receiving_order_id', 'delivery_id']);
+            $table->unique(['receiving_order_id', 'delivery_id'], 'sro_deliveries_order_delivery_unique');
         });
         if (!Schema::hasTable('supplier_receiving_delivery_items')) Schema::create('supplier_receiving_delivery_items', function (Blueprint $table) {
             $table->id();
