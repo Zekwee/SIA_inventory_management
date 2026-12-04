@@ -110,9 +110,9 @@ async function releaseStock() {
         <button type="submit" :disabled="searching" class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{{ searching ? 'Searching...' : 'Search' }}</button>
       </form>
       <p v-if="searched && !products.length" class="mt-4 text-sm text-gray-500">No products found.</p>
-      <div v-if="products.length" class="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200">
-        <button v-for="product in products" :key="product.id" type="button" class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-gray-50" :class="selected?.id === product.id ? 'bg-primary-50' : ''" @click="chooseProduct(product)">
-          <span><strong>{{ product.name }}</strong><span class="ml-2 text-gray-500">{{ product.sku }}</span></span>
+      <div v-if="products.length" class="mt-4 max-h-[28rem] divide-y divide-gray-100 overflow-y-auto rounded-lg border border-gray-200">
+        <button v-for="product in products" :key="product.id" type="button" class="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-gray-50" :class="selected?.id === product.id ? 'bg-primary-50' : ''" @click="chooseProduct(product)">
+          <span class="min-w-0 truncate"><strong>{{ product.name }}</strong><span class="ml-2 text-gray-500">{{ product.sku }}</span></span>
           <span class="flex shrink-0 items-center gap-3"><span class="text-gray-600">{{ product.quantity }} {{ product.unit }} available</span><span class="rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white">Stock Out</span></span>
         </button>
       </div>
